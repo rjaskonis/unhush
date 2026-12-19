@@ -25,6 +25,7 @@ const waylandClipboard = require("./waylandClipboard.cjs");
 const niriWindowRule = require("./niriWindowRule.cjs");
 const textOutput = require("./textOutput.cjs");
 const { createDictationCancellation } = require("./dictationCancellation.cjs");
+const { buildStartupSettingsScript } = require("./startupSettings.cjs");
 const fs = require("fs");
 const os = require("os");
 
@@ -570,22 +571,17 @@ function createWindow(offsetFromBottom = recordingBarOffset, importSettings = tr
   // already started a recording: under Niri this would hide it.
   mainWindow.once("ready-to-show", () => { if (!isRecording) hideBar(); });
 
-  // Inject settings.json into localStorage on load
+  // Import advanced settings and seed only preferences the Settings UI has not saved.
   const settingsFilePath = path.join(app.getPath("userData"), "settings.json");
-  mainWindow.webContents.once("did-finish-load", () => {
+  const contents = mainWindow.webContents;
+  contents.once("did-finish-load", async () => {
+    if (!importSettings) return;
     try {
-      if (!importSettings) return;
       const cfg = JSON.parse(fs.readFileSync(settingsFilePath, "utf8"));
-      for (const [key, value] of Object.entries(cfg)) {
-        const lsKey = `unhush_${key}`;
-        const lsValue = typeof value === "string" ? value : JSON.stringify(value);
-        mainWindow.webContents.executeJavaScript(
-          `localStorage.setItem(${JSON.stringify(lsKey)}, ${JSON.stringify(lsValue)})`
-        );
-      }
+      await contents.executeJavaScript(buildStartupSettingsScript(cfg));
       log("info", `Loaded settings from ${settingsFilePath}`);
     } catch (e) {
-      if (e.code !== "ENOENT") log("warn", `Failed to read settings.json: ${e.message}`);
+      if (e.code !== "ENOENT") log("warn", `Failed to load settings.json: ${e.message}`);
     }
   });
 

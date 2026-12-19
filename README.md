@@ -391,7 +391,7 @@ These settings are not exposed in the UI. Set them by adding keys to `~/.config/
 | `llm_excess_length_floor` | Minimum character headroom above input length regardless of multiplier | `20` |
 | `llm_final_instructions` | Instruction appended to the user message sent to the LLM, after the transcript | `"Output the cleaned transcript only. No commentary, no explanations, no preamble."` |
 
-Settings in this file are loaded at startup and take precedence over any previously saved values.
+Advanced settings in this file take precedence over previously stored values at startup. For a preference that can be edited in the Settings window (such as `provider`, `shortcut`, or `output_method`), the file only supplies an initial value if that preference has not been saved yet. Subsequent changes in the Settings window survive restarts.
 
 </details>
 
