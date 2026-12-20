@@ -39,7 +39,6 @@ contextBridge.exposeInMainWorld("electronAPI", {
   // Whether Type mode works on keyboard layouts other than US-QWERTY in this session.
   getTypeModeInfo: () => ipcRenderer.invoke("get-type-mode-info"),
   configureShortcut: () => ipcRenderer.invoke("configure-shortcut"),
-  setDuckingConfig: (config) => ipcRenderer.send("set-ducking-config", config),
   setOutputMethod: (method) => ipcRenderer.send("set-output-method", method),
   // "Start at login" (systemd --user unit; unsupported on AppImage/dev -- see get-autostart-status)
   getAutostartStatus: () => ipcRenderer.invoke("get-autostart-status"),

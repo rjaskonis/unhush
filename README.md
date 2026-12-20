@@ -23,7 +23,7 @@ Unhush provides seamless speech-to-text using AI transcription, allowing you to 
 - **Wayland & X11 Support** - Works on both display servers (Wayland may require [more setup](#wayland-setup))
 - **Privacy First** - Records locally before sending to API. Both the transcription and formatting API endpoints can be local for *total privacy* — see [Using Local Models](docs/local-models.md)
 - **Auto-start & Warm-up** - Unhush can start local servers automatically on first use and pre-load models into GPU memory to reduce first-request latency
-- **Attenuate Background Audio** - Optionally lowers other apps' volume while recording, so ambient music or notifications don't compete with your voice
+- **Leave Background Audio Unchanged** - Recording does not adjust other applications' playback volume.
 
 ## Requirements
 
@@ -350,7 +350,6 @@ For the **Custom** provider, see [Using Local Models](docs/local-models.md) for 
 | Output | Usability tab | How text is delivered: `Paste` (default), `Type`, or `Clipboard` |
 | Shortcut | Usability tab | Global hotkey. On X11 pick it from the list; on Wayland the tab shows the key your desktop holds, with a button to change it |
 | Chimes | Usability tab | Play a short chime when recording starts and stops: `On` (default) or `Off` |
-| Attenuate other audio | Usability tab | Lowers other apps' volume while recording, then ramps back up when you stop: `Off`, `40%`, `60%`, or `Mute` (default `40%`). Your own start/stop chimes are never attenuated. Requires PulseAudio or PipeWire (i.e. virtually all Linux desktops) |
 | Keep microphone warm | Usability tab | Keeps the microphone open between recordings so the next one starts instantly: `On` or `Off` (default). Useful for microphones that are slow to wake from power saving (common with USB webcam mics). While on, your system's microphone-in-use indicator stays lit, though audio isn't processed or saved except while transcribing |
 | Formatting provider | Formatting tab | None, Groq, OpenAI, or Custom |
 | Language Model | Formatting tab | LLM model name |

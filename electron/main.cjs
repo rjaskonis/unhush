@@ -18,7 +18,6 @@ const ydotool = require("./ydotool.cjs");
 const session = require("./session.cjs");
 const providerSetup = require("./providerSetup.cjs");
 const commandFifo = require("./commandFifo.cjs");
-const audioDucking = require("./audioDucking.cjs");
 const activeWindow = require("./activeWindow.cjs");
 const clipboardAccess = require("./clipboardAccess.cjs");
 const waylandClipboard = require("./waylandClipboard.cjs");
@@ -237,7 +236,6 @@ if (!process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) {
 waylandShortcut.init(log);
 ydotool.init(log, app.getPath("userData"));
 commandFifo.init(log);
-audioDucking.init(log, app.getName());
 activeWindow.init(log);
 waylandClipboard.init(log);
 textOutput.init({
@@ -396,15 +394,8 @@ function updateTrayMenu() {
   tray.setContextMenu(contextMenu);
 }
 
-// Central recording-state transition: keeps audio ducking in sync wherever isRecording
-// changes (hotkey/tray toggle, hide-window, and the renderer's own state confirmation —
-// including its start-failure and stop paths). No-op guard avoids double-duck/-restore
-// when the renderer's confirmation arrives after toggleRecording() already set the flag.
 function setRecordingActive(active) {
-  if (active === isRecording) return;
   isRecording = active;
-  if (active) audioDucking.duck();
-  else audioDucking.restore();
 }
 
 // The recording bar is shown once at startup and then stays mapped: "hidden" is transparent,
@@ -758,10 +749,6 @@ ipcMain.handle("get-default-mic-source", () => {
 ipcMain.on("set-recording-state", (event, state) => {
   if (!dictationCancellation.acceptsSender(event.sender)) return;
   setRecordingActive(state);
-});
-
-ipcMain.on("set-ducking-config", (event, config) => {
-  audioDucking.setConfig(config);
 });
 
 // The renderer's output method, reported as it mounts and whenever the user changes it in Settings.
@@ -1173,7 +1160,6 @@ app.on("will-quit", () => {
   // First thing, so the shutdown is on record even if a teardown step below throws.
   // Skipped for the second instance, which quits immediately and never really started.
   if (gotTheLock) log("info", `=== Unhush shutting down after ${uptimeString(Date.now() - startedAt)} ===`);
-  tryTeardown("audio ducking", () => audioDucking.restoreSyncForQuit());
   tryTeardown("global shortcuts", () => globalShortcut.unregisterAll());
   // Closes the D-Bus connection and cancels any pending rebind, so quitting can't be chased by a
   // retry. The binding itself survives in the desktop's settings -- the portal has no unbind.

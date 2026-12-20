@@ -44,6 +44,13 @@ describe("settings.json startup import", () => {
     expect(values.get("unhush_shortcut")).toBe("Ctrl+F8");
   });
 
+  it("ignores legacy playback attenuation settings", () => {
+    const { values, start } = createProfile();
+    start({ ducking_amount: 100, chimes_enabled: false });
+    expect(values.has("unhush_ducking_amount")).toBe(false);
+    expect(values.get("unhush_chimes_enabled")).toBe("false");
+  });
+
   it("treats configuration text as data and rejects malformed top-level values", () => {
     const { values, start } = createProfile();
     const text = 'Example "); throw new Error("not code"); //\n';

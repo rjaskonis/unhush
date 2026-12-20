@@ -136,7 +136,6 @@ function Settings() {
   const shortcutFlashTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [shortcutError, setShortcutError] = useState("");
   const [outputMethod, setOutputMethod] = useState<OutputMethod>("paste");
-  const [duckingAmount, setDuckingAmount] = useState(40);
   const [chimesEnabled, setChimesEnabled] = useState(true);
   const [keepMicWarm, setKeepMicWarm] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -170,7 +169,6 @@ function Settings() {
     setProvider((localStorage.getItem("unhush_provider") as Provider) || "groq");
     setShortcut(localStorage.getItem("unhush_shortcut") || "Ctrl+Alt+Space");
     setOutputMethod((localStorage.getItem("unhush_output_method") as OutputMethod) || "paste");
-    setDuckingAmount(parseInt(localStorage.getItem("unhush_ducking_amount") ?? "40", 10));
     setChimesEnabled(localStorage.getItem("unhush_chimes_enabled") !== "false");
     setKeepMicWarm(localStorage.getItem("unhush_keep_mic_warm") === "true");
     setLlmProvider((localStorage.getItem("unhush_llm_provider") as LLMProvider) || "none");
@@ -344,12 +342,6 @@ function Settings() {
       flashShortcutStatus("");
       setShortcutError(r.error || "Could not open your desktop's shortcut editor.");
     }
-  };
-
-  const handleDuckingAmountChange = (newAmount: number) => {
-    setDuckingAmount(newAmount);
-    localStorage.setItem("unhush_ducking_amount", String(newAmount));
-    window.electronAPI?.setDuckingConfig({ amount: newAmount });
   };
 
   const handleChimesEnabledChange = (enabled: boolean) => {
@@ -657,34 +649,6 @@ function Settings() {
               </div>
               <p className="text-white/40 text-xs">
                 Play a short chime when recording starts and stops.
-              </p>
-            </div>
-
-            <div className="p-3 bg-white/5 rounded-xl border border-white/5 space-y-2">
-              <label className="block text-white/70 text-xs font-medium">
-                Attenuate other audio while recording
-              </label>
-              <div className="flex gap-2">
-                {([0, 40, 60, 100] as const).map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => handleDuckingAmountChange(preset)}
-                    className={`flex-1 py-1 px-3 rounded-lg text-sm font-medium transition-all ${
-                      duckingAmount === preset
-                        ? "bg-primary-500 text-white"
-                        : "bg-white/5 text-white/60 hover:bg-white/10"
-                    }`}
-                  >
-                    {preset === 0 ? "Off" : preset === 100 ? "Mute" : `${preset}%`}
-                  </button>
-                ))}
-              </div>
-              <p className="text-white/40 text-xs">
-                {duckingAmount === 0 && "Other apps play at their normal volume while you record."}
-                {duckingAmount > 0 && duckingAmount < 100 &&
-                  `Other apps ramp down by ${duckingAmount}% while you record, then back up.`}
-                {duckingAmount === 100 && "Other apps are muted while you record, then ramp back up."}
               </p>
             </div>
 

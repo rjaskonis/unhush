@@ -47,7 +47,6 @@ declare global {
         canConfigure: boolean;
       }>;
       configureShortcut: () => Promise<{ ok: boolean; error?: string }>;
-      setDuckingConfig: (config: { amount: number }) => void;
       // Reported at mount and on change: the main process can't read localStorage, and the
       // first-run setup check skips the ydotool problems entirely in clipboard mode.
       setOutputMethod: (method: OutputMethod) => void;

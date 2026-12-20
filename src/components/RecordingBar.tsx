@@ -260,8 +260,7 @@ function RecordingBar() {
     // really did sound, and the stop path then hid the window on top of a live recording that
     // nothing was left to stop. There is nothing to start into here (the transcript isn't out
     // yet), so decline, and undo the main process's optimistic isRecording flip: toggleRecording()
-    // set it before sending, and without this the tray would sit in its recording state and the
-    // ducked audio stay ducked until the next toggle.
+    // set it before sending, and without this the tray would sit in its recording state.
     if (isTranscribingRef.current) {
       window.electronAPI?.setRecordingState(false);
       window.electronAPI?.log("info", "start-recording ignored: still transcribing the previous recording");
@@ -335,9 +334,6 @@ function RecordingBar() {
     window.electronAPI.updateShortcut(
       localStorage.getItem("unhush_shortcut") || "Ctrl+Alt+Space"
     );
-    window.electronAPI.setDuckingConfig({
-      amount: parseInt(localStorage.getItem("unhush_ducking_amount") ?? "40", 10),
-    });
     // The main process can't read localStorage, and its first-run setup check needs to know
     // whether the ydotool paste path is even in use before it decides whether to nag about it.
     window.electronAPI.setOutputMethod(
